@@ -1,0 +1,31 @@
+from openai import OpenAI
+from dotenv import load_dotenv
+import os
+
+load_dotenv()
+api_key = os.getenv('OPENAI_API_KEY')
+
+client = OpenAI(api_key=api_key)
+
+def get_ai_response(messages):
+    response = client.chat.completions.create(
+        model = 'gpt-5',
+        # 정확한 값 원할 시 0에 가깝게
+        #temperature=0.1,
+        messages=messages,
+    )
+    return response.choices[0].message.content
+
+messages = [
+    {'role': 'system', 'content': '너는 사용자들 도와주는 상담사야.'}
+]
+
+while True:
+    user_input = input('사용자: ')
+
+    if user_input == 'exit':
+        break
+
+    messages.append({'role': 'user', 'content': user_input})
+    ai_response = get_ai_response(messages)
+    print("AI:" + ai_response)
